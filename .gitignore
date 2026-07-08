@@ -1,0 +1,19 @@
+# Kustomize / rendered output
+rendered/
+*.rendered.yaml
+dist/
+
+# Secrets — never commit real secrets
+*.secret.yaml
+secrets/
+.env
+
+# Tooling caches
+.cache/
+.tmp/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

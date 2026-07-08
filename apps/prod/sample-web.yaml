@@ -1,0 +1,28 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sample-web-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: sample-web
+    app.kubernetes.io/instance: sample-web-prod
+    app.kubernetes.io/part-of: gitops-blueprint
+    environment: prod
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-blueprint
+  source:
+    repoURL: https://github.com/abhisheksawant52/gitops-blueprint.git
+    targetRevision: main
+    path: overlays/prod/sample-web
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true

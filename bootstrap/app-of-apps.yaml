@@ -1,0 +1,42 @@
+---
+# Root "app-of-apps" Application. Apply this once against your ArgoCD instance
+# and it will recursively discover and manage every child Application under the
+# apps/ directory (apps/dev and apps/prod).
+#
+#   kubectl apply -n argocd -f bootstrap/project.yaml
+#   kubectl apply -n argocd -f bootstrap/app-of-apps.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app-of-apps
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: app-of-apps
+    app.kubernetes.io/part-of: gitops-blueprint
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: gitops-blueprint
+  source:
+    repoURL: https://github.com/abhisheksawant52/gitops-blueprint.git
+    targetRevision: main
+    path: apps
+    directory:
+      recurse: true
+      include: "*.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

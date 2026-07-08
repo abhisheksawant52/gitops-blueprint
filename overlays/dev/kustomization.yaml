@@ -1,0 +1,10 @@
+---
+# Aggregate dev overlay. `kustomize build overlays/dev` renders every dev app.
+# ArgoCD manages each app individually via overlays/dev/<app>.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - sample-web
+  - sample-api
+  - monitoring

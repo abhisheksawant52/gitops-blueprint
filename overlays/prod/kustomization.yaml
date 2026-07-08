@@ -1,0 +1,10 @@
+---
+# Aggregate prod overlay. `kustomize build overlays/prod` renders every prod app.
+# ArgoCD manages each app individually via overlays/prod/<app>.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - sample-web
+  - sample-api
+  - monitoring

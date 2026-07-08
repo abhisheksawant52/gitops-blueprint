@@ -1,0 +1,39 @@
+---
+# AppProject that scopes what the app-of-apps and its children are allowed to do.
+# All child Applications are created inside this project.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: gitops-blueprint
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: gitops-blueprint
+    app.kubernetes.io/part-of: gitops-blueprint
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Reference GitOps blueprint using the app-of-apps pattern.
+
+  # Only this repository may be used as a source of truth.
+  sourceRepos:
+    - https://github.com/abhisheksawant52/gitops-blueprint.git
+
+  # Child workloads may only land in these namespaces on the in-cluster API.
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+    - server: https://kubernetes.default.svc
+      namespace: demo-dev
+    - server: https://kubernetes.default.svc
+      namespace: demo-prod
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+
+  orphanedResources:
+    warn: true
